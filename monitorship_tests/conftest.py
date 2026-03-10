@@ -15,24 +15,9 @@ BASE_URL = f"file://{HTML_FILE}"
 
 
 # ── Browser configuration ────────────────────────────────────────────────────
-def pytest_addoption(parser):
-    parser.addoption(
-        "--base-url",
-        action="store",
-        default=BASE_URL,
-        help="Base URL for the application under test",
-    )
-    parser.addoption(
-        "--headed",
-        action="store_true",
-        default=False,
-        help="Run tests in headed mode",
-    )
-
-
 @pytest.fixture(scope="session")
-def base_url(request) -> str:
-    return request.config.getoption("--base-url")
+def base_url() -> str:
+    return BASE_URL
 
 
 @pytest.fixture(scope="session")

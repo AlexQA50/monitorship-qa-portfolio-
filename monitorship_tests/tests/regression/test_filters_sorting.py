@@ -128,12 +128,17 @@ class TestSorting:
         assert prices == sorted(prices, reverse=True), f"Prices not descending: {prices}"
 
     def test_sort_by_name_alphabetical(self, catalog_page):
-        """REG-3.12 — Sort 'name' orders products alphabetically."""
+        """REG-3.12 — Sort 'name' orders products alphabetically (JS localeCompare)."""
         catalog_page.sort_by("name")
         names = []
         for card in catalog_page.product_cards.all():
             names.append(card.locator(".product-name").inner_text().strip())
-        assert names == sorted(names), f"Names not sorted: {names}"
+
+        # JS localeCompare sorts case-insensitively, replicate with lower()
+        sorted_names = sorted(names, key=lambda s: s.lower())
+        assert [n.lower() for n in names] == [n.lower() for n in sorted_names], (
+            f"Names not sorted.\nActual:   {names}\nExpected: {sorted_names}"
+        )
 
     def test_sort_by_rating(self, catalog_page):
         """REG-3.11 — Sort 'rating' orders products by descending rating."""
