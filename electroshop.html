@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MonitorShop — Мониторы для ПК</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Noto+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f14;
+  --bg2: #13151c;
+  --bg3: #1a1d27;
+  --border: #242836;
+  --accent: #00d4ff;
+  --accent2: #0099cc;
+  --text: #e8eaf2;
+  --text2: #7a84a0;
+  --green: #22c55e;
+  --red: #ef4444;
+  --yellow: #f59e0b;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: 'Noto Sans', sans-serif; font-size: 14px; }
+h1,h2,h3,.brand { font-family: 'Rajdhani', sans-serif; letter-spacing: .04em; }
+a { text-decoration: none; color: inherit; }
+
+/* ── HEADER ── */
+header[data-testid="site-header"] {
+  background: var(--bg2); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 100;
+  padding: 0 32px; display: flex; align-items: center; gap: 20px; height: 64px;
+}
+.logo { font-size: 22px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+.logo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.header-nav { display: flex; gap: 4px; flex: 1; }
+.nav-btn {
+  padding: 6px 14px; border-radius: 6px; cursor: pointer; color: var(--text2); font-size: 13px;
+  transition: all .15s; border: 1px solid transparent;
+}
+.nav-btn:hover, .nav-btn.active { background: var(--bg3); color: var(--text); border-color: var(--border); }
+.cart-btn {
+  display: flex; align-items: center; gap: 8px; padding: 8px 18px; border-radius: 8px;
+  background: rgba(0,212,255,.1); border: 1px solid rgba(0,212,255,.3); cursor: pointer;
+  transition: all .2s; font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: 14px;
+  color: var(--accent);
+}
+.cart-btn:hover { background: rgba(0,212,255,.2); }
+.cart-badge {
+  background: var(--accent); color: var(--bg); border-radius: 50%; width: 20px; height: 20px;
+  display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700;
+  display: none;
+}
+.cart-badge.visible { display: flex; }
+
+/* ── LAYOUT ── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── CATALOG PAGE ── */
+.catalog-layout { display: flex; gap: 0; min-height: calc(100vh - 64px); }
+
+/* SIDEBAR FILTERS */
+.filters-panel {
+  width: 240px; min-width: 240px; background: var(--bg2); border-right: 1px solid var(--border);
+  padding: 20px 16px; position: sticky; top: 64px; height: calc(100vh - 64px); overflow-y: auto;
+}
+.filter-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--text2); margin-bottom: 8px; margin-top: 16px; }
+.filter-title:first-child { margin-top: 0; }
+select.filter-select, input[type=range] {
+  width: 100%; padding: 7px 10px; background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 6px; color: var(--text); font-size: 13px; outline: none; appearance: none;
+}
+select.filter-select:focus { border-color: var(--accent); }
+.filter-check { display: flex; align-items: center; gap: 8px; padding: 5px 0; cursor: pointer; }
+.filter-check input { accent-color: var(--accent); width: 14px; height: 14px; cursor: pointer; }
+.price-range { display: flex; gap: 8px; }
+.price-input {
+  flex: 1; padding: 6px 8px; background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 6px; color: var(--text); font-size: 12px; outline: none; width: 0;
+}
+.price-input:focus { border-color: var(--accent); }
+.btn-reset {
+  width: 100%; margin-top: 12px; padding: 8px; border-radius: 6px; background: var(--bg3);
+  border: 1px solid var(--border); color: var(--text2); cursor: pointer; font-size: 13px;
+  transition: all .15s;
+}
+.btn-reset:hover { border-color: var(--accent); color: var(--accent); }
+
+/* CATALOG MAIN */
+.catalog-main { flex: 1; padding: 20px 24px; }
+.catalog-toolbar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;
+}
+.results-count { color: var(--text2); font-size: 13px; flex: 1; }
+.sort-select {
+  padding: 7px 12px; background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 6px; color: var(--text); font-size: 13px; outline: none; cursor: pointer;
+}
+.sort-select:focus { border-color: var(--accent); }
+.view-toggle { display: flex; gap: 4px; }
+.view-btn {
+  padding: 7px 10px; border-radius: 6px; background: var(--bg3); border: 1px solid var(--border);
+  color: var(--text2); cursor: pointer; font-size: 16px; transition: all .15s;
+}
+.view-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(0,212,255,.08); }
+
+/* PRODUCT GRID */
+.products-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px;
+}
+.products-grid.list-view { grid-template-columns: 1fr; }
+
+.product-card {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
+  overflow: hidden; cursor: pointer; transition: transform .2s, border-color .2s, box-shadow .2s;
+  position: relative;
+}
+.product-card:hover { transform: translateY(-2px); border-color: rgba(0,212,255,.3); box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+.list-view .product-card { display: flex; height: 140px; }
+
+.product-img-wrap {
+  aspect-ratio: 4/3; background: #0a0c12; display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.list-view .product-img-wrap { width: 180px; min-width: 180px; aspect-ratio: unset; height: 100%; }
+.product-img { width: 100%; height: 100%; object-fit: contain; padding: 12px; transition: transform .3s; }
+.product-card:hover .product-img { transform: scale(1.04); }
+.list-view .product-img { padding: 16px; }
+
+.product-badges { position: absolute; top: 8px; left: 8px; display: flex; flex-direction: column; gap: 4px; }
+.badge {
+  display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600;
+}
+.badge-sale { background: rgba(239,68,68,.2); color: var(--red); border: 1px solid rgba(239,68,68,.3); }
+.badge-new  { background: rgba(34,197,94,.15); color: var(--green); border: 1px solid rgba(34,197,94,.3); }
+.badge-out  { background: rgba(122,132,160,.1); color: var(--text2); }
+
+.product-info { padding: 14px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.product-brand { font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; }
+.product-name { font-size: 14px; font-weight: 500; line-height: 1.35; }
+.product-specs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+.spec-tag {
+  background: var(--bg3); border: 1px solid var(--border); border-radius: 4px;
+  padding: 2px 7px; font-size: 11px; color: var(--text2);
+}
+.product-rating { display: flex; align-items: center; gap: 6px; margin-top: auto; }
+.stars { color: var(--yellow); font-size: 12px; }
+.rating-num { font-size: 12px; color: var(--text2); }
+
+.product-footer { padding: 0 14px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.list-view .product-footer { flex-direction: column; align-items: flex-end; justify-content: flex-end; padding: 14px; }
+.price-block { display: flex; flex-direction: column; }
+.price-current[data-testid="product-price-current"] { font-family: 'Rajdhani', sans-serif; font-size: 20px; font-weight: 700; color: var(--text); }
+.price-old { font-size: 12px; color: var(--text2); text-decoration: line-through; }
+.btn-add {
+  padding: 8px 14px; border-radius: 7px; background: var(--accent); color: var(--bg);
+  border: none; cursor: pointer; font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: 13px;
+  transition: all .2s; white-space: nowrap;
+}
+.btn-add:hover { background: #33ddff; transform: scale(1.03); }
+.btn-add:disabled { background: var(--bg3); color: var(--text2); cursor: not-allowed; transform: none; }
+.list-view .product-info { padding: 14px 14px 8px; }
+
+/* EMPTY STATE */
+.empty { text-align: center; padding: 80px 20px; color: var(--text2); }
+.empty-icon { font-size: 52px; margin-bottom: 16px; }
+
+/* ── PRODUCT PAGE ── */
+.product-page { max-width: 1100px; margin: 0 auto; padding: 28px 24px; }
+.breadcrumb { display: flex; gap: 8px; align-items: center; color: var(--text2); font-size: 13px; margin-bottom: 20px; flex-wrap: wrap; }
+.breadcrumb span { cursor: pointer; }
+.breadcrumb span:hover { color: var(--accent); }
+.breadcrumb-sep { opacity: .4; }
+.product-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.product-detail-img {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 14px;
+  aspect-ratio: 4/3; display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.product-detail-img img { width: 100%; height: 100%; object-fit: contain; padding: 24px; }
+.product-detail-info { display: flex; flex-direction: column; gap: 16px; }
+.detail-brand { color: var(--accent); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+.detail-name { font-size: 26px; font-weight: 700; line-height: 1.2; }
+.detail-rating { display: flex; align-items: center; gap: 10px; }
+.detail-desc { color: var(--text2); line-height: 1.6; font-size: 14px; }
+.detail-price-row { display: flex; align-items: flex-end; gap: 14px; }
+.detail-price { font-family: 'Rajdhani', sans-serif; font-size: 32px; font-weight: 700; }
+.detail-price-old { font-size: 16px; color: var(--text2); text-decoration: line-through; }
+.detail-discount {
+  background: rgba(239,68,68,.15); color: var(--red); border: 1px solid rgba(239,68,68,.3);
+  padding: 3px 10px; border-radius: 6px; font-size: 13px; font-weight: 600;
+}
+.quantity-row { display: flex; align-items: center; gap: 12px; }
+.qty-btn {
+  width: 34px; height: 34px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--bg3); color: var(--text); font-size: 18px; cursor: pointer; transition: all .15s;
+  display: flex; align-items: center; justify-content: center;
+}
+.qty-btn:hover { border-color: var(--accent); color: var(--accent); }
+.qty-num { font-family: 'Rajdhani', sans-serif; font-size: 20px; font-weight: 700; min-width: 30px; text-align: center; }
+.btn-detail-add {
+  flex: 1; padding: 12px; border-radius: 8px; background: var(--accent); color: var(--bg);
+  border: none; cursor: pointer; font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 16px;
+  transition: all .2s; display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-detail-add:hover { background: #33ddff; }
+.delivery-info {
+  background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px;
+  display: flex; flex-direction: column; gap: 6px; font-size: 13px;
+}
+.delivery-row { display: flex; gap: 10px; align-items: center; color: var(--text2); }
+.delivery-row strong { color: var(--text); }
+
+/* SPECS TABLE */
+.specs-table { margin-top: 32px; }
+.specs-title { font-size: 18px; font-weight: 700; margin-bottom: 14px; }
+.specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.spec-row { display: flex; background: var(--bg2); }
+.spec-key { width: 50%; padding: 10px 16px; color: var(--text2); font-size: 13px; border-right: 1px solid var(--border); }
+.spec-val { padding: 10px 16px; font-size: 13px; font-weight: 500; }
+
+/* RELATED */
+.related { margin-top: 40px; }
+.related-title { font-size: 20px; font-weight: 700; margin-bottom: 16px; }
+.related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+
+/* ── CART PAGE ── */
+.cart-page { max-width: 900px; margin: 0 auto; padding: 28px 24px; }
+.cart-page h2 { font-size: 26px; margin-bottom: 20px; }
+.cart-items { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+.cart-row {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 10px;
+  display: flex; align-items: center; gap: 16px; padding: 14px;
+}
+.cart-img { width: 80px; height: 60px; object-fit: contain; padding: 4px; flex-shrink: 0; background: var(--bg3); border-radius: 6px; }
+.cart-name { flex: 1; font-size: 14px; font-weight: 500; cursor: pointer; }
+.cart-name:hover { color: var(--accent); }
+.cart-qty-ctrl { display: flex; align-items: center; gap: 8px; }
+.cart-price { font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700; min-width: 90px; text-align: right; }
+.cart-remove { background: none; border: none; color: var(--text2); cursor: pointer; font-size: 18px; padding: 4px; transition: color .15s; }
+.cart-remove:hover { color: var(--red); }
+
+.cart-summary {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
+  padding: 20px 24px; max-width: 380px; margin-left: auto;
+}
+.summary-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; }
+.summary-row.total { font-family: 'Rajdhani', sans-serif; font-size: 20px; font-weight: 700; border-top: 1px solid var(--border); margin-top: 8px; padding-top: 14px; }
+.btn-checkout {
+  width: 100%; margin-top: 14px; padding: 13px; border-radius: 8px; background: var(--accent);
+  color: var(--bg); border: none; cursor: pointer; font-family: 'Rajdhani', sans-serif;
+  font-weight: 700; font-size: 16px; transition: all .2s;
+}
+.btn-checkout:hover { background: #33ddff; }
+
+/* ── CHECKOUT PAGE ── */
+.checkout-page { max-width: 600px; margin: 0 auto; padding: 28px 24px; }
+.checkout-page h2 { font-size: 26px; margin-bottom: 20px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.form-label { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--text2); }
+.form-input {
+  padding: 11px 14px; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px;
+  color: var(--text); font-size: 14px; outline: none; transition: border-color .15s; width: 100%;
+}
+.form-input:focus { border-color: var(--accent); }
+.form-input.error { border-color: var(--red); }
+.form-error { font-size: 12px; color: var(--red); display: none; }
+.form-error.show { display: block; }
+.order-summary {
+  background: var(--bg3); border: 1px solid var(--border); border-radius: 8px;
+  padding: 14px 16px; margin-bottom: 20px; font-size: 13px;
+}
+.btn-submit {
+  width: 100%; padding: 14px; border-radius: 8px; background: var(--accent); color: var(--bg);
+  border: none; cursor: pointer; font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 16px;
+  transition: all .2s;
+}
+.btn-submit:hover { background: #33ddff; }
+
+/* ── SUCCESS PAGE ── */
+.success-page { max-width: 500px; margin: 80px auto; padding: 0 24px; text-align: center; }
+.success-card[data-testid="order-success-card"] {
+  background: var(--bg2); border: 1px solid rgba(34,197,94,.3); border-radius: 16px;
+  padding: 40px 32px;
+}
+.success-icon { font-size: 60px; margin-bottom: 20px; }
+.success-title { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+.success-sub { color: var(--text2); margin-bottom: 20px; }
+.order-num { font-family: 'Rajdhani', sans-serif; font-size: 22px; color: var(--accent); }
+.btn-back {
+  margin-top: 24px; padding: 11px 28px; border-radius: 8px; background: var(--bg3);
+  border: 1px solid var(--border); color: var(--text); cursor: pointer; font-size: 14px; transition: all .15s;
+}
+.btn-back:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── TOAST ── */
+#toasts { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  padding: 10px 18px; border-radius: 8px; font-size: 13px; max-width: 300px;
+  animation: slideIn .3s ease; box-shadow: 0 4px 20px rgba(0,0,0,.5);
+}
+.toast.success { background: #0f2318; border: 1px solid rgba(34,197,94,.4); color: var(--green); }
+.toast.info    { background: #0a1a24; border: 1px solid rgba(0,212,255,.4); color: var(--accent); }
+.toast.error   { background: #1f0f0f; border: 1px solid rgba(239,68,68,.4); color: var(--red); }
+@keyframes slideIn { from { opacity:0; transform: translateX(30px); } to { opacity:1; transform: none; } }
+
+@media(max-width:700px) {
+  header[data-testid="site-header"] { padding: 0 16px; }
+  .header-nav { display: none; }
+  .filters-panel { display: none; }
+  .catalog-main { padding: 14px; }
+  .product-detail { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header data-testid="site-header">
+  <div class="logo" onclick="showPage('catalog')">
+    <div class="logo-dot"></div>MonitorShop
+  </div>
+  <nav class="header-nav">
+    <div class="nav-btn active" onclick="showPage('catalog');this.closest('nav').querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));this.classList.add('active')">Каталог</div>
+    <div class="nav-btn" onclick="showPage('about');this.closest('nav').querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));this.classList.add('active')">О нас</div>
+  </nav>
+  <button class="cart-btn" data-testid="cart-button" onclick="showPage('cart')">
+    🛒 Корзина
+    <span class="cart-badge" id="cart-badge" data-testid="cart-badge">0</span>
+  </button>
+</header>
+
+<!-- ── PAGES ── -->
+
+<!-- CATALOG -->
+<div class="page active" id="page-catalog">
+  <div class="catalog-layout">
+    <aside class="filters-panel">
+      <div class="filter-title">Бренд</div>
+      <select class="filter-select" id="filter-brand" data-testid="filter-select-brand" onchange="applyFilters()">
+        <option value="">Все бренды</option>
+      </select>
+
+      <div class="filter-title">Тип матрицы</div>
+      <select class="filter-select" id="filter-panel" onchange="applyFilters()">
+        <option value="">Все матрицы</option>
+      </select>
+
+      <div class="filter-title">Диагональ</div>
+      <select class="filter-select" id="filter-diag" onchange="applyFilters()">
+        <option value="">Любая</option>
+        <option value="24">24"</option>
+        <option value="27">27"</option>
+        <option value="32">32"</option>
+        <option value="34">34"</option>
+      </select>
+
+      <div class="filter-title">Цена, ₽</div>
+      <div class="price-range">
+        <input class="price-input" id="filter-price-min" type="number" placeholder="от" oninput="applyFilters()">
+        <input class="price-input" id="filter-price-max" type="number" placeholder="до" oninput="applyFilters()">
+      </div>
+
+      <div class="filter-title">Наличие</div>
+      <label class="filter-check">
+        <input type="checkbox" id="filter-instock" onchange="applyFilters()">
+        Только в наличии
+      </label>
+
+      <button class="btn-reset" onclick="resetFilters()">✕ Сбросить фильтры</button>
+    </aside>
+
+    <main class="catalog-main">
+      <div class="catalog-toolbar">
+        <div class="results-count" id="results-count">Загрузка...</div>
+        <select class="sort-select" id="sort-select" onchange="applyFilters()">
+          <option value="default">По умолчанию</option>
+          <option value="price_asc">Цена: дешевле</option>
+          <option value="price_desc">Цена: дороже</option>
+          <option value="rating">По рейтингу</option>
+          <option value="name">По названию</option>
+        </select>
+        <div class="view-toggle">
+          <button class="view-btn active" id="btn-grid" onclick="setView('grid')" title="Сетка">⊞</button>
+          <button class="view-btn" id="btn-list" onclick="setView('list')" title="Список">☰</button>
+        </div>
+      </div>
+      <div class="products-grid" id="products-grid"></div>
+    </main>
+  </div>
+</div>
+
+<!-- PRODUCT DETAIL -->
+<div class="page" id="page-product">
+  <div class="product-page">
+    <div class="breadcrumb">
+      <span onclick="showPage('catalog')">Каталог</span>
+      <span class="breadcrumb-sep">›</span>
+      <span id="breadcrumb-name">Товар</span>
+    </div>
+    <div class="product-detail">
+      <div class="product-detail-img">
+        <img id="detail-img" src="" alt="">
+      </div>
+      <div class="product-detail-info">
+        <div class="detail-brand" id="detail-brand"></div>
+        <div class="detail-name" id="detail-name"></div>
+        <div class="detail-rating">
+          <span class="stars" id="detail-stars"></span>
+          <span class="rating-num" id="detail-rating-num"></span>
+        </div>
+        <div class="detail-desc" id="detail-desc"></div>
+        <div class="detail-price-row">
+          <div class="detail-price" id="detail-price"></div>
+          <div class="detail-price-old" id="detail-price-old"></div>
+          <div class="detail-discount" id="detail-discount" style="display:none"></div>
+        </div>
+        <div class="quantity-row">
+          <button class="qty-btn" onclick="changeDetailQty(-1)">−</button>
+          <div class="qty-num" id="detail-qty">1</div>
+          <button class="qty-btn" onclick="changeDetailQty(1)">+</button>
+          <button class="btn-detail-add" id="detail-add-btn" onclick="addDetailToCart()">
+            🛒 В корзину
+          </button>
+        </div>
+        <div class="delivery-info">
+          <div class="delivery-row">🚚 <strong>Доставка по Москве</strong></div>
+          <div class="delivery-row">Бесплатно при заказе <strong>от 5 000 ₽</strong></div>
+          <div class="delivery-row">При сумме ниже — <strong>500 ₽</strong></div>
+          <div class="delivery-row">💳 Оплата <strong>наличными при доставке</strong></div>
+        </div>
+      </div>
+    </div>
+    <div class="specs-table">
+      <div class="specs-title">Технические характеристики</div>
+      <div class="specs-grid" id="detail-specs"></div>
+    </div>
+    <div class="related">
+      <div class="related-title">Похожие товары</div>
+      <div class="related-grid" id="related-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CART -->
+<div class="page" id="page-cart">
+  <div class="cart-page">
+    <h2>🛒 Корзина</h2>
+    <div id="cart-content"></div>
+  </div>
+</div>
+
+<!-- CHECKOUT -->
+<div class="page" id="page-checkout">
+  <div class="checkout-page">
+    <h2>Оформление заказа</h2>
+    <div class="order-summary" id="checkout-summary"></div>
+    <div class="form-group">
+      <div class="form-label">Ваше имя *</div>
+      <input class="form-input" id="input-name" data-testid="input-name" type="text" placeholder="Иван Иванов">
+      <div class="form-error" id="err-name">Введите имя</div>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Телефон *</div>
+      <input class="form-input" id="input-phone" data-testid="input-phone" type="tel" placeholder="+7 (999) 123-45-67">
+      <div class="form-error" id="err-phone">Введите корректный номер</div>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Адрес доставки *</div>
+      <input class="form-input" id="input-address" data-testid="input-address" type="text" placeholder="г. Москва, ул. Примерная, д. 1, кв. 1">
+      <div class="form-error" id="err-address">Введите адрес</div>
+    </div>
+    <button class="btn-submit" data-testid="submit-order-button" onclick="submitOrder()">Оформить заказ</button>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="page" id="page-success">
+  <div class="success-page">
+    <div class="success-card" data-testid="order-success-card">
+      <div class="success-icon">✅</div>
+      <div class="success-title">Заказ оформлен!</div>
+      <div class="success-sub">Мы свяжемся с вами для подтверждения</div>
+      <div class="order-num">Заказ № <span data-testid="order-number" id="order-number"></span></div>
+      <button class="btn-back" onclick="showPage('catalog')">← Вернуться в каталог</button>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<div class="page" id="page-about">
+  <div style="max-width:700px;margin:60px auto;padding:0 24px;text-align:center">
+    <h2 style="font-size:32px;margin-bottom:16px">О магазине MonitorShop</h2>
+    <p style="color:var(--text2);line-height:1.7;margin-bottom:12px">Мы специализируемся на продаже мониторов для ПК — от бюджетных решений до профессиональных устройств для дизайна и игр.</p>
+    <p style="color:var(--text2);line-height:1.7;margin-bottom:12px">Доставка осуществляется по Москве. При заказе от 5 000 ₽ — бесплатно. Оплата наличными при получении.</p>
+    <p style="color:var(--text2);line-height:1.7">📞 +7 (495) 000-00-00 &nbsp;|&nbsp; ✉ <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="d8b1b6beb798b5b7b6b1acb7aaabb0b7a8f6aaad">[email&#160;protected]</a></p>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ══════════════════════════════
+// ДАННЫЕ ТОВАРОВ
+// ══════════════════════════════
+const PRODUCTS = [{"id":1,"name":"Монитор ASUS ProArt PA278QV 27\"","brand":"ASUS","price":32990,"old_price":37990,"diagonal":27,"resolution":"2560x1440","panel":"IPS","refresh_rate":75,"response_time":5,"image":"https://images.unsplash.com/photo-1600861194942-f883de0dfe96?w=600&q=80","description":"Профессиональный монитор с матрицей IPS, разрешением WQHD и широким цветовым охватом sRGB 100%. Идеален для дизайнеров и фотографов.","in_stock":true,"rating":4.8,"reviews_count":124},{"id":2,"name":"Монитор Samsung Odyssey G5 27\"","brand":"Samsung","price":24990,"old_price":29990,"diagonal":27,"resolution":"2560x1440","panel":"VA","refresh_rate":165,"response_time":1,"image":"https://images.unsplash.com/photo-1587202372634-32705e3bf49c?w=600&q=80","description":"Изогнутый игровой монитор с радиусом кривизны 1000R. Частота 165 Гц и время отклика 1 мс для максимальной плавности в играх.","in_stock":true,"rating":4.7,"reviews_count":256},{"id":3,"name":"Монитор LG 27GP850-B 27\"","brand":"LG","price":34490,"old_price":39990,"diagonal":27,"resolution":"2560x1440","panel":"Nano IPS","refresh_rate":180,"response_time":1,"image":"https://images.unsplash.com/photo-1593642632559-0c6d3fc62b89?w=600&q=80","description":"Nano IPS монитор с частотой 180 Гц и поддержкой NVIDIA G-SYNC Compatible. Сочетает скорость и качество изображения.","in_stock":true,"rating":4.9,"reviews_count":89},{"id":4,"name":"Монитор Acer Nitro VG270UPbmiipx 27\"","brand":"Acer","price":21990,"old_price":null,"diagonal":27,"resolution":"2560x1440","panel":"IPS","refresh_rate":144,"response_time":1,"image":"https://images.unsplash.com/photo-1585792180666-f7347c490ee2?w=600&q=80","description":"Доступный IPS монитор с разрешением WQHD и частотой 144 Гц. Отличный выбор для игр и работы.","in_stock":true,"rating":4.6,"reviews_count":312},{"id":5,"name":"Монитор Dell UltraSharp U2722D 27\"","brand":"Dell","price":45990,"old_price":52000,"diagonal":27,"resolution":"2560x1440","panel":"IPS","refresh_rate":60,"response_time":5,"image":"https://images.unsplash.com/photo-1526657782461-9fe13402a841?w=600&q=80","description":"Профессиональный монитор Dell UltraSharp с USB-C хабом и поддержкой Daisy Chain. Премиальная IPS-матрица с точной цветопередачей.","in_stock":true,"rating":4.9,"reviews_count":67},{"id":6,"name":"Монитор BenQ EW2480 24\"","brand":"BenQ","price":14990,"old_price":17990,"diagonal":24,"resolution":"1920x1080","panel":"IPS","refresh_rate":75,"response_time":5,"image":"https://images.unsplash.com/photo-1625750331870-624de6fd3452?w=600&q=80","description":"Компактный 24-дюймовый монитор с HDRi и встроенными динамиками. Технология Eye-care защищает зрение при долгой работе.","in_stock":true,"rating":4.5,"reviews_count":198},{"id":7,"name":"Монитор Philips 275E2FAE 27\"","brand":"Philips","price":19490,"old_price":null,"diagonal":27,"resolution":"2560x1440","panel":"IPS","refresh_rate":75,"response_time":4,"image":"https://images.unsplash.com/photo-1547394765-185e1e68f34e?w=600&q=80","description":"Монитор Philips с матрицей IPS WQHD и технологией Flicker-Free. Встроенный USB-хаб и колонки делают его универсальным решением.","in_stock":true,"rating":4.4,"reviews_count":143},{"id":8,"name":"Монитор MSI Optix MAG274QRF-QD 27\"","brand":"MSI","price":38990,"old_price":44990,"diagonal":27,"resolution":"2560x1440","panel":"Rapid IPS","refresh_rate":165,"response_time":1,"image":"https://images.unsplash.com/photo-1616763355548-1b606f439f86?w=600&q=80","description":"Игровой монитор MSI с Quantum Dot технологией и охватом 98% DCI-P3. Rapid IPS матрица обеспечивает скорость и цвет одновременно.","in_stock":true,"rating":4.8,"reviews_count":77},{"id":9,"name":"Монитор ViewSonic VX2758-2KP-MHD 27\"","brand":"ViewSonic","price":22490,"old_price":25990,"diagonal":27,"resolution":"2560x1440","panel":"IPS","refresh_rate":144,"response_time":1,"image":"https://images.unsplash.com/photo-1555680202-c86f0e12f086?w=600&q=80","description":"IPS монитор ViewSonic с частотой 144 Гц и временем отклика 1 мс. Поддержка AMD FreeSync Premium для плавного гейминга.","in_stock":true,"rating":4.6,"reviews_count":54},{"id":10,"name":"Монитор Gigabyte M27Q 27\"","brand":"Gigabyte","price":29990,"old_price":34990,"diagonal":27,"resolution":"2560x1440","panel":"IPS","refresh_rate":170,"response_time":0.5,"image":"https://images.unsplash.com/photo-1591488320449-011701bb6704?w=600&q=80","description":"Монитор Gigabyte с KVM-переключателем и USB-C. Частота 170 Гц и отклик 0.5 мс для профессиональных геймеров.","in_stock":false,"rating":4.7,"reviews_count":91},{"id":11,"name":"Монитор AOC 27G2U 27\"","brand":"AOC","price":18990,"old_price":21990,"diagonal":27,"resolution":"1920x1080","panel":"IPS","refresh_rate":144,"response_time":1,"image":"https://images.unsplash.com/photo-1543393716-375f47996a77?w=600&q=80","description":"Бюджетный игровой монитор AOC с IPS-матрицей и частотой 144 Гц. Отличное соотношение цены и качества для гейминга.","in_stock":true,"rating":4.5,"reviews_count":445},{"id":12,"name":"Монитор ASUS TUF Gaming VG279QM 27\"","brand":"ASUS","price":27990,"old_price":31990,"diagonal":27,"resolution":"1920x1080","panel":"Fast IPS","refresh_rate":280,"response_time":1,"image":"https://images.unsplash.com/photo-1540829917886-91ab031b1764?w=600&q=80","description":"Монитор с рекордной частотой 280 Гц для профессиональных киберспортсменов. Fast IPS матрица с минимальным временем отклика.","in_stock":true,"rating":4.9,"reviews_count":163},{"id":13,"name":"Монитор Samsung Odyssey Neo G7 32\"","brand":"Samsung","price":79990,"old_price":89990,"diagonal":32,"resolution":"3840x2160","panel":"VA","refresh_rate":165,"response_time":1,"image":"https://images.unsplash.com/photo-1547082299-de196ea013d6?w=600&q=80","description":"Флагманский 4K-монитор с Mini LED подсветкой и HDR 2000. Изогнутый экран 1000R и частота 165 Гц для игр и кино.","in_stock":true,"rating":4.8,"reviews_count":38},{"id":14,"name":"Монитор LG UltraWide 34WP65C-B 34\"","brand":"LG","price":42990,"old_price":49990,"diagonal":34,"resolution":"3440x1440","panel":"VA","refresh_rate":160,"response_time":1,"image":"https://images.unsplash.com/photo-1562184552-997c461abbe6?w=600&q=80","description":"Ультраширокий изогнутый монитор 21:9 для максимального погружения. Охватывает периферийное зрение и заменяет два монитора.","in_stock":true,"rating":4.7,"reviews_count":112},{"id":15,"name":"Монитор Acer Predator XB273UGX 27\"","brand":"Acer","price":54990,"old_price":null,"diagonal":27,"resolution":"2560x1440","panel":"Fast IPS","refresh_rate":270,"response_time":0.5,"image":"https://images.unsplash.com/photo-1598550476439-6847785fcea6?w=600&q=80","description":"Профессиональный игровой монитор Acer Predator с NVIDIA G-SYNC Ultimate. 270 Гц и HDR400 для непревзойдённого гейминга.","in_stock":true,"rating":4.9,"reviews_count":29},{"id":16,"name":"Монитор Dell S2722DGM 27\"","brand":"Dell","price":26990,"old_price":30990,"diagonal":27,"resolution":"2560x1440","panel":"VA","refresh_rate":165,"response_time":1,"image":"https://images.unsplash.com/photo-1585790050230-5dd28404ccb9?w=600&q=80","description":"Изогнутый игровой монитор Dell с матрицей VA и глубоким контрастом 3000:1. AMD FreeSync Premium для плавного изображения.","in_stock":true,"rating":4.6,"reviews_count":178},{"id":17,"name":"Монитор BenQ MOBIUZ EX2710Q 27\"","brand":"BenQ","price":36490,"old_price":41990,"diagonal":27,"resolution":"2560x1440","panel":"IPS","refresh_rate":165,"response_time":1,"image":"https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?w=600&q=80","description":"Игровой монитор BenQ MOBIUZ с HDRi и встроенными динамиками treVolo. Технология FPS и RPG режимов для разных жанров.","in_stock":true,"rating":4.7,"reviews_count":84},{"id":18,"name":"Монитор Huawei MateView GT 34\"","brand":"Huawei","price":44990,"old_price":54990,"diagonal":34,"resolution":"3440x1440","panel":"VA","refresh_rate":165,"response_time":4,"image":"https://images.unsplash.com/photo-1545665277-5937489579f2?w=600&q=80","description":"Ультраширокий монитор Huawei с встроенной акустической системой 2.0. Изогнутый экран 1500R и встроенный USB-C хаб.","in_stock":true,"rating":4.5,"reviews_count":63},{"id":19,"name":"Монитор MSI Optix MPG321UR-QD 32\"","brand":"MSI","price":89990,"old_price":99990,"diagonal":32,"resolution":"3840x2160","panel":"Rapid IPS","refresh_rate":144,"response_time":1,"image":"https://images.unsplash.com/photo-1612865547334-09cb8cb455da?w=600&q=80","description":"4K Quantum Dot монитор MSI с охватом 98% DCI-P3 и HDR600. Для профессиональных геймеров и дизайнеров высшего уровня.","in_stock":false,"rating":4.8,"reviews_count":21},{"id":20,"name":"Монитор Xiaomi Mi Display 1A 23.8\"","brand":"Xiaomi","price":11990,"old_price":13990,"diagonal":23.8,"resolution":"1920x1080","panel":"IPS","refresh_rate":60,"response_time":6,"image":"https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=600&q=80","description":"Доступный монитор Xiaomi с IPS-матрицей и тонкими рамками. Отличный выбор для домашнего офиса и повседневной работы.","in_stock":true,"rating":4.3,"reviews_count":521}];
+
+// ══════════════════════════════
+// STATE
+// ══════════════════════════════
+let cart = JSON.parse(localStorage.getItem('ms_cart') || '[]');
+let currentView = 'grid';
+let currentProductId = null;
+let detailQty = 1;
+
+// ── SAVE CART ──
+function saveCart() {
+  localStorage.setItem('ms_cart', JSON.stringify(cart));
+  updateCartBadge();
+}
+function updateCartBadge() {
+  const total = cart.reduce((s, i) => s + i.qty, 0);
+  const badge = document.getElementById('cart-badge');
+  badge.textContent = total;
+  badge.classList.toggle('visible', total > 0);
+}
+updateCartBadge();
+
+// ── PAGES ──
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  window.scrollTo(0, 0);
+  if (name === 'catalog') renderCatalog();
+  if (name === 'cart') renderCart();
+  if (name === 'checkout') renderCheckout();
+}
+
+// ── TOAST ──
+function toast(msg, type='info') {
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  document.getElementById('toasts').appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// ── FORMAT ──
+function fmt(n) { return Number(n).toLocaleString('ru-RU') + ' ₽'; }
+function stars(r) { return '★'.repeat(Math.round(r)) + '☆'.repeat(5 - Math.round(r)); }
+
+// ══════════════════════════════
+// CATALOG
+// ══════════════════════════════
+function initFilters() {
+  const brands = [...new Set(PRODUCTS.map(p => p.brand))].sort();
+  const sel = document.getElementById('filter-brand');
+  brands.forEach(b => { const o = document.createElement('option'); o.value = b; o.textContent = b; sel.appendChild(o); });
+
+  const panels = [...new Set(PRODUCTS.map(p => p.panel))].sort();
+  const psel = document.getElementById('filter-panel');
+  panels.forEach(p => { const o = document.createElement('option'); o.value = p; o.textContent = p; psel.appendChild(o); });
+}
+
+function getFiltered() {
+  let items = [...PRODUCTS];
+  const brand  = document.getElementById('filter-brand').value;
+  const panel  = document.getElementById('filter-panel').value;
+  const diag   = document.getElementById('filter-diag').value;
+  const pmin   = document.getElementById('filter-price-min').value;
+  const pmax   = document.getElementById('filter-price-max').value;
+  const stock  = document.getElementById('filter-instock').checked;
+  const sort   = document.getElementById('sort-select').value;
+
+  if (brand) items = items.filter(p => p.brand === brand);
+  if (panel) items = items.filter(p => p.panel === panel);
+  if (diag)  items = items.filter(p => Math.round(p.diagonal) === Number(diag));
+  if (pmin)  items = items.filter(p => p.price >= Number(pmin));
+  if (pmax)  items = items.filter(p => p.price <= Number(pmax));
+  if (stock) items = items.filter(p => p.in_stock);
+
+  if (sort === 'price_asc')  items.sort((a,b) => a.price - b.price);
+  if (sort === 'price_desc') items.sort((a,b) => b.price - a.price);
+  if (sort === 'rating')     items.sort((a,b) => b.rating - a.rating);
+  if (sort === 'name')       items.sort((a,b) => a.name.localeCompare(b.name));
+
+  return items;
+}
+
+function applyFilters() { renderCatalog(); }
+function resetFilters() {
+  document.getElementById('filter-brand').value = '';
+  document.getElementById('filter-panel').value = '';
+  document.getElementById('filter-diag').value = '';
+  document.getElementById('filter-price-min').value = '';
+  document.getElementById('filter-price-max').value = '';
+  document.getElementById('filter-instock').checked = false;
+  document.getElementById('sort-select').value = 'default';
+  renderCatalog();
+}
+
+function setView(v) {
+  currentView = v;
+  document.getElementById('btn-grid').classList.toggle('active', v === 'grid');
+  document.getElementById('btn-list').classList.toggle('active', v === 'list');
+  renderCatalog();
+}
+
+function renderCatalog() {
+  const items = getFiltered();
+  document.getElementById('results-count').textContent = `Найдено товаров: ${items.length}`;
+  const grid = document.getElementById('products-grid');
+  grid.className = 'products-grid' + (currentView === 'list' ? ' list-view' : '');
+
+  if (!items.length) {
+    grid.innerHTML = `<div class="empty"><div class="empty-icon">🔍</div>Ничего не найдено<br><br><span style="font-size:13px">Попробуйте изменить фильтры</span></div>`;
+    return;
+  }
+
+  grid.innerHTML = items.map(p => {
+    const disc = p.old_price ? Math.round((1 - p.price/p.old_price)*100) : 0;
+    const inCartQty = (cart.find(i=>i.id===p.id)||{}).qty || 0;
+    return `<div class="product-card" data-testid="product-card" data-id="${p.id}" onclick="openProduct(${p.id})">
+      <div class="product-badges">
+        ${disc ? `<span class="badge badge-sale">−${disc}%</span>` : ''}
+        ${!p.in_stock ? `<span class="badge badge-out">Нет в наличии</span>` : ''}
+      </div>
+      <div class="product-img-wrap">
+        <img class="product-img" src="${p.image}" alt="${p.name}" onerror="this.src='data:image/svg+xml,<svg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'200\\' height=\\'150\\'><rect fill=\\'%231a1d27\\' width=\\'200\\' height=\\'150\\'><text x=\\'50%\\' y=\\'50%\\' text-anchor=\\'middle\\' fill=\\'%237a84a0\\' font-size=\\'40\\'>🖥</text></svg>'">
+      </div>
+      <div class="product-info">
+        <div class="product-brand">${p.brand}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-specs">
+          <span class="spec-tag">${p.diagonal}"</span>
+          <span class="spec-tag">${p.panel}</span>
+          <span class="spec-tag">${p.refresh_rate}Гц</span>
+          <span class="spec-tag">${p.resolution}</span>
+        </div>
+        <div class="product-rating">
+          <span class="stars" style="font-size:11px">${'★'.repeat(Math.round(p.rating))}${'☆'.repeat(5-Math.round(p.rating))}</span>
+          <span class="rating-num">${p.rating} (${p.reviews_count})</span>
+        </div>
+      </div>
+      <div class="product-footer" onclick="event.stopPropagation()">
+        <div class="price-block">
+          <div class="price-current" data-testid="product-price-current">${fmt(p.price)}</div>
+          ${p.old_price ? `<div class="price-old">${fmt(p.old_price)}</div>` : ''}
+        </div>
+        <button class="btn-add" data-testid="add-to-cart-btn-${p.id}"
+          ${!p.in_stock ? 'disabled' : ''}
+          onclick="addToCart(${p.id})">
+          ${inCartQty > 0 ? `✓ (${inCartQty})` : '+ В корзину'}
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════
+// PRODUCT DETAIL
+// ══════════════════════════════
+function openProduct(id) {
+  const p = PRODUCTS.find(x => x.id === id);
+  if (!p) return;
+  currentProductId = id;
+  detailQty = 1;
+
+  document.getElementById('breadcrumb-name').textContent = p.name;
+  document.getElementById('detail-img').src = p.image;
+  document.getElementById('detail-img').alt = p.name;
+  document.getElementById('detail-brand').textContent = p.brand;
+  document.getElementById('detail-name').textContent = p.name;
+  document.getElementById('detail-stars').textContent = stars(p.rating);
+  document.getElementById('detail-rating-num').textContent = `${p.rating} · ${p.reviews_count} отзывов`;
+  document.getElementById('detail-desc').textContent = p.description;
+  document.getElementById('detail-price').textContent = fmt(p.price);
+  document.getElementById('detail-qty').textContent = detailQty;
+
+  const oldEl = document.getElementById('detail-price-old');
+  const discEl = document.getElementById('detail-discount');
+  if (p.old_price) {
+    oldEl.textContent = fmt(p.old_price);
+    const d = Math.round((1 - p.price/p.old_price)*100);
+    discEl.textContent = `−${d}%`;
+    discEl.style.display = 'inline-block';
+  } else {
+    oldEl.textContent = '';
+    discEl.style.display = 'none';
+  }
+
+  const addBtn = document.getElementById('detail-add-btn');
+  addBtn.disabled = !p.in_stock;
+  addBtn.textContent = p.in_stock ? '🛒 В корзину' : 'Нет в наличии';
+
+  document.getElementById('detail-specs').innerHTML = [
+    ['Диагональ', `${p.diagonal}"`],
+    ['Разрешение', p.resolution],
+    ['Тип матрицы', p.panel],
+    ['Частота обновления', `${p.refresh_rate} Гц`],
+    ['Время отклика', `${p.response_time} мс`],
+    ['Бренд', p.brand],
+  ].map(([k,v]) => `<div class="spec-row"><div class="spec-key">${k}</div><div class="spec-val">${v}</div></div>`).join('');
+
+  // Related
+  const related = PRODUCTS.filter(x => x.id !== id && (x.brand === p.brand || x.panel === p.panel)).slice(0, 4);
+  document.getElementById('related-grid').innerHTML = related.map(r =>
+    `<div class="product-card" data-testid="product-card" onclick="openProduct(${r.id})" style="cursor:pointer">
+      <div class="product-img-wrap" style="aspect-ratio:4/3">
+        <img class="product-img" src="${r.image}" alt="${r.name}" onerror="this.src='data:image/svg+xml,<svg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'200\\' height=\\'150\\'><rect fill=\\'%231a1d27\\' width=\\'200\\' height=\\'150\\'/></svg>'">
+      </div>
+      <div class="product-info" style="padding:10px 12px">
+        <div class="product-name" style="font-size:13px">${r.name}</div>
+        <div style="margin-top:6px;font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700">${fmt(r.price)}</div>
+      </div>
+    </div>`
+  ).join('');
+
+  showPage('product');
+}
+
+function changeDetailQty(delta) {
+  detailQty = Math.max(1, detailQty + delta);
+  document.getElementById('detail-qty').textContent = detailQty;
+}
+
+function addDetailToCart() {
+  if (!currentProductId) return;
+  const p = PRODUCTS.find(x => x.id === currentProductId);
+  if (!p || !p.in_stock) return;
+  for (let i = 0; i < detailQty; i++) addToCart(p.id, false);
+  toast(`${p.name} (${detailQty} шт.) добавлен в корзину`, 'success');
+  updateCartBadge();
+}
+
+// ══════════════════════════════
+// CART
+// ══════════════════════════════
+function addToCart(id, showToast=true) {
+  const p = PRODUCTS.find(x => x.id === id);
+  if (!p || !p.in_stock) return;
+  const existing = cart.find(i => i.id === id);
+  if (existing) existing.qty++;
+  else cart.push({ id, qty: 1 });
+  saveCart();
+  if (showToast) toast(`${p.name} добавлен в корзину`, 'success');
+  renderCatalog();
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(i => i.id !== id);
+  saveCart();
+  renderCart();
+  renderCatalog();
+}
+
+function updateQty(id, qty) {
+  const item = cart.find(i => i.id === id);
+  if (!item) return;
+  if (qty <= 0) removeFromCart(id);
+  else { item.qty = qty; saveCart(); renderCart(); }
+}
+
+function cartTotal() {
+  return cart.reduce((s, i) => {
+    const p = PRODUCTS.find(x => x.id === i.id);
+    return s + (p ? p.price * i.qty : 0);
+  }, 0);
+}
+
+function renderCart() {
+  const el = document.getElementById('cart-content');
+  if (!cart.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">🛒</div>Корзина пуста<br><br><button class="btn-back" onclick="showPage('catalog')">← В каталог</button></div>`;
+    return;
+  }
+
+  const total = cartTotal();
+  const delivery = total >= 5000 ? 0 : 500;
+
+  const items = cart.map(item => {
+    const p = PRODUCTS.find(x => x.id === item.id);
+    if (!p) return '';
+    return `<div class="cart-row">
+      <img class="cart-img" src="${p.image}" alt="${p.name}">
+      <div class="cart-name" onclick="openProduct(${p.id})">${p.name}</div>
+      <div class="cart-qty-ctrl">
+        <button class="qty-btn" onclick="updateQty(${p.id}, ${item.qty-1})">−</button>
+        <span class="qty-num">${item.qty}</span>
+        <button class="qty-btn" onclick="updateQty(${p.id}, ${item.qty+1})">+</button>
+      </div>
+      <div class="cart-price">${fmt(p.price * item.qty)}</div>
+      <button class="cart-remove" onclick="removeFromCart(${p.id})" title="Удалить">✕</button>
+    </div>`;
+  }).join('');
+
+  el.innerHTML = `
+    <div class="cart-items">${items}</div>
+    <div class="cart-summary">
+      <div class="summary-row"><span>Товары (${cart.reduce((s,i)=>s+i.qty,0)} шт.)</span><span>${fmt(total)}</span></div>
+      <div class="summary-row"><span>Доставка</span><span>${delivery === 0 ? '<span style="color:var(--green)">Бесплатно</span>' : fmt(delivery)}</span></div>
+      <div class="summary-row total"><span>Итого</span><span>${fmt(total + delivery)}</span></div>
+      <button class="btn-checkout" data-testid="checkout-button" onclick="showPage('checkout')">Оформить заказ</button>
+    </div>`;
+}
+
+// ══════════════════════════════
+// CHECKOUT
+// ══════════════════════════════
+function renderCheckout() {
+  const total = cartTotal();
+  const delivery = total >= 5000 ? 0 : 500;
+  document.getElementById('checkout-summary').innerHTML =
+    `Товары: ${fmt(total)} · Доставка: ${delivery === 0 ? 'Бесплатно' : fmt(delivery)} · <strong>Итого: ${fmt(total+delivery)}</strong>`;
+}
+
+function phoneMask(e) {
+  let v = e.target.value.replace(/\D/g, '');
+  if (v.startsWith('7')) v = v.slice(1);
+  if (v.startsWith('8')) v = v.slice(1);
+  let r = '+7';
+  if (v.length > 0) r += ' (' + v.slice(0,3);
+  if (v.length >= 3) r += ') ' + v.slice(3,6);
+  if (v.length >= 6) r += '-' + v.slice(6,8);
+  if (v.length >= 8) r += '-' + v.slice(8,10);
+  e.target.value = r;
+}
+document.getElementById('input-phone').addEventListener('input', phoneMask);
+
+function submitOrder() {
+  const name = document.getElementById('input-name').value.trim();
+  const phone = document.getElementById('input-phone').value.trim();
+  const addr = document.getElementById('input-address').value.trim();
+  let ok = true;
+
+  const showErr = (id, errId, cond) => {
+    const inp = document.getElementById(id);
+    const err = document.getElementById(errId);
+    if (!cond) { inp.classList.add('error'); err.classList.add('show'); ok = false; }
+    else { inp.classList.remove('error'); err.classList.remove('show'); }
+  };
+
+  showErr('input-name',    'err-name',    name.length >= 2);
+  showErr('input-phone',   'err-phone',   phone.replace(/\D/g,'').length >= 11);
+  showErr('input-address', 'err-address', addr.length >= 5);
+
+  if (!ok) return;
+
+  const orderNum = 'MS-' + Date.now().toString().slice(-6);
+  document.getElementById('order-number').textContent = orderNum;
+  cart = [];
+  saveCart();
+  showPage('success');
+}
+
+// ═══════
+// ══════════════════════════════
+// INIT
+// ══════════════════════════════
+initFilters();
+renderCatalog();
+</script>
+</body>
+</html>
