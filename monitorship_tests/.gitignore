@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+reports/
+.env
+node_modules/
+.playwright/
+test-results/
+allure-results/
+allure-report/
